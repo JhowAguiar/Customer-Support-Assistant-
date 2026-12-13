@@ -12,6 +12,7 @@ Features
 - JSON response: returns the assistant's answer in a JSON object through the Respond to Webhook node.
 - Manual testing: includes a Manual Trigger path for testing within the n8n editor.
 How It Works
+![Customer Support Assistant Workflow](customer-support-assistant-workflow.png)
 1. The workflow receives a customer message through an HTTP POST Webhook or through the Manual Trigger test path.
 2. It prepares the message and checks whether the input is empty or contains only whitespace.
 3. If the message is valid, the workflow checks the following intents in order:
