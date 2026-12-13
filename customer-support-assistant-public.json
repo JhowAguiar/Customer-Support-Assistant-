@@ -1,0 +1,651 @@
+{
+  "name": "Customer Support Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c826c4e-a931-410d-915d-08e33fb20565",
+              "name": "mensagem_cliente",
+              "value": "Good morning!",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -288,
+        -352
+      ],
+      "id": "c6b252fd-5454-4990-8a2d-39a1b1523454",
+      "name": "Prepare Manual Message"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -352
+      ],
+      "id": "3b0dc741-9ee1-4d8c-b537-355ead232b0e",
+      "name": "Manual Test Trigger"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-support-message",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        16
+      ],
+      "id": "fceee987-d7ae-4ce3-8fa1-b178e3bdb0e0",
+      "name": "Receive Customer Message",
+      "webhookId": "c3d803a6-6b9b-4903-9585-b4558b1319ab"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2b9d344-f580-4b83-b5f1-e30bcb0aa9fa",
+              "name": "mensagem_cliente",
+              "value": "={{ $json.body.mensagem_cliente }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        -128
+      ],
+      "id": "3d5bdcf7-336c-43ff-8482-d5a5fa414e00",
+      "name": "Prepare Webhook Message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "14538949-ad88-43ec-843c-7ca5cff8ecc0",
+              "leftValue": "={{ ($json.mensagem_cliente || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -32,
+        -320
+      ],
+      "id": "f9fbe121-00f9-421f-a6e4-8f496356dd5c",
+      "name": "Validate Customer Message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "54bb81ec-2037-4956-af78-ca5997d461de",
+              "name": "resposta_assistente",
+              "value": "Hello! Thank you for reaching out. How can I help you today?",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        -336
+      ],
+      "id": "25f8f0a7-fed4-4a13-9fa0-68b9aab4eeab",
+      "name": "Set initial Assistant Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "25167035-7afc-48ce-983e-feec110374bf",
+              "leftValue": "={{ ($json.mensagem_cliente || '').trim().toLowerCase() }}",
+              "rightValue": "services",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        -304
+      ],
+      "id": "73245335-f07c-4fad-bda3-30ae84e9a45b",
+      "name": "Check Services Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7949525-9565-4852-9645-b8c542c79e51",
+              "name": "resposta_assistente",
+              "value": "Hello! 😊 Thank you for your interest! Would you like to learn about our services? I can help you find the information you’re looking for.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1280,
+        -368
+      ],
+      "id": "3e7c9148-abef-4ff3-be1d-82ab2ecd1a56",
+      "name": "Prepare Services Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e1843064-5f26-4539-a689-7132d37e92c4",
+              "leftValue": "={{ ($json.mensagem_cliente || '').trim().toLowerCase() }}",
+              "rightValue": "hours",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1072,
+        -128
+      ],
+      "id": "e8dd429c-cb14-4903-9eae-dc7521852531",
+      "name": "Check Business Hours"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70cb36b1-a94a-4231-bc63-d264d5d86ddc",
+              "name": "resposta_assistente",
+              "value": "Our business hours are Monday through Friday, from 8:00 AM to 6:00 PM. Please contact us if you need more information.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1328,
+        -160
+      ],
+      "id": "b3cbd5e7-56cd-4a12-8be7-74c4e2712c7b",
+      "name": "Prepare Business Hours Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f9058d3c-3b27-455e-83e1-1a3cb62e3941",
+              "name": "resposta_assistente",
+              "value": "Hello! 😊 Thank you for reaching out. I'm here to help! You can ask me about our services or business hours.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1328,
+        48
+      ],
+      "id": "e0ed53ae-4316-42d0-92f7-bb1f94ec7cec",
+      "name": "Prepare General Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { resposta_assistente: $json.resposta_assistente } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1632,
+        -288
+      ],
+      "id": "3de1ebfb-9715-4bc4-bb8c-af135ee06138",
+      "name": "Return Assistant Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "90544588-212c-4d4f-a332-b7371e208fa0",
+              "leftValue": "={{ ($json.mensagem_cliente || '').trim().toLowerCase() }}",
+              "rightValue": "^(hello|hi|hey|good morning|good afternoon|good evening)\\b",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        -320
+      ],
+      "id": "bda2920f-7710-470e-8ca4-2f520936c110",
+      "name": "Check Greeting"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bde11621-ec4c-4406-84c4-bb1e640c8679",
+              "name": "resposta_assistente",
+              "value": "Hello! 😊 Welcome to our customer support. How can I help you today?",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1312,
+        -624
+      ],
+      "id": "b934bd04-ac36-4be6-8c64-326c30839bb9",
+      "name": "Prepare Greeting Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5e7ab0c3-1771-4528-aeeb-ff39465b4f70",
+              "leftValue": "={{ ($json.mensagem_cliente || '').trim().toLowerCase() }}",
+              "rightValue": "(talk to|speak to|speak with|connect me to|transfer me to|need|want) (a |an )?(human|person|real person|live agent|agent|attendant|representative)|human support|live agent|real person",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        -336
+      ],
+      "id": "8f1b9930-85e5-47c9-8037-ccad53902d5b",
+      "name": "Check Human Support"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97771227-6e4a-42af-8742-43a014b3367b",
+              "name": "resposta_assistente",
+              "value": "I understand you'd like to speak with a human representative. This automated assistant cannot transfer your conversation yet. Please contact our support team through the company's official support channel.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        -608
+      ],
+      "id": "c1df7880-43fd-4a25-b4bf-2eb77c356ab3",
+      "name": "Prepare Human Support Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9454ee2-6e91-4319-b801-0ee72591510e",
+              "name": "resposta_assistente",
+              "value": "I didn't receive a message. Please send your question so I can help you.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        432,
+        0
+      ],
+      "id": "85afda31-909e-470e-86f6-7403f087df9e",
+      "name": "Prepare Empty Message Response"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Prepare Manual Message": {
+      "main": [
+        [
+          {
+            "node": "Validate Customer Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Manual Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Customer Message": {
+      "main": [
+        [
+          {
+            "node": "Prepare Webhook Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Webhook Message": {
+      "main": [
+        [
+          {
+            "node": "Validate Customer Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Customer Message": {
+      "main": [
+        [
+          {
+            "node": "Set initial Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Empty Message Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set initial Assistant Response": {
+      "main": [
+        [
+          {
+            "node": "Check Human Support",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Services Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Services Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Business Hours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Services Response": {
+      "main": [
+        [
+          {
+            "node": "Return Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Business Hours": {
+      "main": [
+        [
+          {
+            "node": "Prepare Business Hours Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare General Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Business Hours Response": {
+      "main": [
+        [
+          {
+            "node": "Return Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare General Response": {
+      "main": [
+        [
+          {
+            "node": "Return Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Greeting": {
+      "main": [
+        [
+          {
+            "node": "Prepare Greeting Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Services Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Greeting Response": {
+      "main": [
+        [
+          {
+            "node": "Return Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Human Support": {
+      "main": [
+        [
+          {
+            "node": "Prepare Human Support Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Greeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Human Support Response": {
+      "main": [
+        [
+          {
+            "node": "Return Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Empty Message Response": {
+      "main": [
+        [
+          {
+            "node": "Return Assistant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
